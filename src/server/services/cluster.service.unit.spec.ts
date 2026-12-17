@@ -1,4 +1,18 @@
-vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn, revalidateTag: vi.fn() }));
+vi.mock('next/cache', () => ({
+  unstable_cache: (fn: (nodeName: string) => Promise<unknown>, keyParts?: string[]) => {
+    if (!keyParts?.includes('node-summary')) {
+      return fn;
+    }
+    const entries = new Map<string, unknown>();
+    return async (nodeName: string) => {
+      if (!entries.has(nodeName)) {
+        entries.set(nodeName, await fn(nodeName));
+      }
+      return entries.get(nodeName);
+    };
+  },
+  revalidateTag: vi.fn()
+}));
 
 const mocks = vi.hoisted(() => ({ topNodes: vi.fn(), getNodeMetrics: vi.fn(), getNodeSummary: vi.fn(), getPersistentVolumeClaims: vi.fn() }));
 vi.mock('@kubernetes/client-node', async (importOriginal) => ({
@@ -11,6 +25,7 @@ vi.mock('@/server/adapter/kubernetes-api.adapter', () => ({
 }));
 vi.mock('@/server/adapter/volume-summary.adapter', () => ({ default: { getPersistentVolumeClaims: mocks.getPersistentVolumeClaims } }));
 import clusterService from './cluster.service';
+import nodeSummaryCacheService from './node-summary-cache.service';
 
 describe('cluster node storage', () => {
   beforeEach(() => {
@@ -33,6 +48,16 @@ describe('cluster node storage', () => {
     const nodes = await clusterService.getNodeResourceUsage();
     expect(nodes[0]).toMatchObject({ name: 'node-a', diskUsageAbsolut: 300, diskUsageAvailable: 600, diskUsageCapacity: 1000 });
     expect(nodes[1].diskUsageCapacity).toBeUndefined();
+  });
+
+  it('fetches current storage even when the volume cache contains a summary without filesystem data', async () => {
+    mocks.getNodeSummary.mockResolvedValue({ node: {} });
+    await nodeSummaryCacheService.getCachedSummary('node-a');
+    mocks.getNodeSummary.mockResolvedValue({ node: { fs: { time: new Date().toISOString(), usedBytes: 10, availableBytes: 90, capacityBytes: 100 } } });
+
+    const nodes = await clusterService.getNodeResourceUsage();
+
+    expect(nodes[0]).toMatchObject({ name: 'node-a', diskUsageAbsolut: 10, diskUsageCapacity: 100 });
   });
 
   it('keeps each node and valid metrics when one CPU measurement is missing', async () => {

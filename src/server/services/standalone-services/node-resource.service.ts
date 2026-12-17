@@ -1,4 +1,4 @@
-import nodeResourceAdapter from '@/server/adapter/node-resource.adapter';
+import k3s from '@/server/adapter/kubernetes-api.adapter';
 import * as k8s from '@kubernetes/client-node';
 import { KubeSizeConverter } from '@/shared/utils/kubernetes-size-converter.utils';
 import { NodeResourceModel } from '@/shared/model/node-resource.model';
@@ -16,11 +16,11 @@ class NodeResourceService {
   }
 
   async getNodeResourceUsage(
-    getSummary: (name: string) => Promise<unknown> = (name) => nodeResourceAdapter.getSummary(name)
+    getSummary: (name: string) => Promise<unknown> = (name) => k3s.getNodeSummary(name)
   ): Promise<NodeMonitoringResource[]> {
-    const topNodes = await nodeResourceAdapter.getNodes();
+    const topNodes = await k8s.topNodes(k3s.core);
 
-    const metricsData: k8s.NodeMetricsList = await nodeResourceAdapter.getMetrics().catch((error) => {
+    const metricsData: k8s.NodeMetricsList = await k3s.metrics.getNodeMetrics().catch((error) => {
       console.error('Failed to fetch node metrics:', error);
       return { items: [] } as unknown as k8s.NodeMetricsList;
     });

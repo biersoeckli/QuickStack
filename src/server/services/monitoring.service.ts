@@ -1,4 +1,4 @@
-import { getCachedNodeSummary } from './node-summary-cache.service';
+import nodeSummaryCacheService from './node-summary-cache.service';
 import k3s from '../adapter/kubernetes-api.adapter';
 import * as k8s from '@kubernetes/client-node';
 import standalonePodService from './standalone-services/standalone-pod.service';
@@ -20,7 +20,7 @@ class MonitorService {
     const usages = await appVolumeFilesystemService.getVolumeFilesystemUsage(
       appVolumes.map((volume) => ({ ...volume, projectId: volume.app.projectId })),
       () => pvcService.getAllPvc(),
-      getCachedNodeSummary
+      nodeSummaryCacheService.getCachedSummary
     );
     return appVolumes
       .map((volume) => {
@@ -147,7 +147,7 @@ class MonitorService {
     const usages = await appVolumeFilesystemService.getVolumeFilesystemUsage(
       volumes.map((volume) => ({ ...volume, projectId })),
       () => pvcService.getAllPvc(),
-      getCachedNodeSummary
+      nodeSummaryCacheService.getCachedSummary
     );
     const uniqueUsages = new Map(Array.from(usages.values(), (usage) => [AppVolumeIdentityUtils.observationKey(projectId, usage.pvcName), usage]));
     return Array.from(uniqueUsages.values());
