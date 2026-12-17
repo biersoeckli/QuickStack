@@ -1,5 +1,5 @@
 import nodeResourceService from './standalone-services/node-resource.service';
-import { getCachedNodeSummary } from './node-summary-cache.service';
+import nodeSummaryCacheService from './node-summary-cache.service';
 import volumeSummaryAdapter from '../adapter/volume-summary.adapter';
 import k3s, { kubernetesPatchOptions } from '../adapter/kubernetes-api.adapter';
 import { NodeInfoModel } from '@/shared/model/node-info.model';
@@ -117,7 +117,7 @@ class ClusterService {
   }
 
   async getNodeResourceUsage(): Promise<NodeResourceModel[]> {
-    return nodeResourceService.getNodeResourceUsage(getCachedNodeSummary);
+    return nodeResourceService.getNodeResourceUsage(nodeSummaryCacheService.getFreshSummary);
   }
 }
 

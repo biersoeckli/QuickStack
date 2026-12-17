@@ -1,4 +1,4 @@
-import nodeResourceAdapter from '@/server/adapter/node-resource.adapter';
+import k3s from '@/server/adapter/kubernetes-api.adapter';
 import * as k8s from '@kubernetes/client-node';
 import { KubeSizeConverter } from '@/shared/utils/kubernetes-size-converter.utils';
 import { NodeResourceModel } from '@/shared/model/node-resource.model';
@@ -16,11 +16,11 @@ class NodeResourceService {
   }
 
   async getNodeResourceUsage(
-    getSummary: (name: string) => Promise<unknown> = (name) => nodeResourceAdapter.getSummary(name)
+    getSummary: (name: string) => Promise<unknown> = (name) => k3s.getNodeSummary(name)
   ): Promise<NodeMonitoringResource[]> {
-    const topNodes = await nodeResourceAdapter.getNodes();
+    const topNodes = await k8s.topNodes(k3s.core);
 
-    const metricsData: k8s.NodeMetricsList = await nodeResourceAdapter.getMetrics().catch((error) => {
+    const metricsData: k8s.NodeMetricsList = await k3s.metrics.getNodeMetrics().catch((error) => {
       console.error('Failed to fetch node metrics:', error);
       return { items: [] } as unknown as k8s.NodeMetricsList;
     });
@@ -64,9 +64,41 @@ class NodeResourceService {
             fs.availableBytes <= fs.capacityBytes
           ) {
             filesystem = fs;
+          } else {
+            const reasons: string[] = [];
+            if (!fs) {
+              reasons.push('filesystem_missing');
+            }
+            if (fs && !this.isFresh(timestamp)) {
+              reasons.push('timestamp_invalid_or_outside_freshness_window');
+            }
+            if (fs && !this.isValidDiskValue(fs.usedBytes)) {
+              reasons.push('used_bytes_invalid');
+            }
+            if (fs && !this.isValidDiskValue(fs.availableBytes)) {
+              reasons.push('available_bytes_invalid');
+            }
+            if (fs && (!this.isValidDiskValue(fs.capacityBytes) || fs.capacityBytes === 0)) {
+              reasons.push('capacity_bytes_invalid');
+            }
+            if (fs && this.isValidDiskValue(fs.usedBytes) && this.isValidDiskValue(fs.capacityBytes) && fs.usedBytes > fs.capacityBytes) {
+              reasons.push('used_bytes_exceed_capacity');
+            }
+            if (fs && this.isValidDiskValue(fs.availableBytes) && this.isValidDiskValue(fs.capacityBytes) && fs.availableBytes > fs.capacityBytes) {
+              reasons.push('available_bytes_exceed_capacity');
+            }
+            console.warn('[NodeStorageDiagnostics] Filesystem measurement rejected', {
+              node: node.Node.metadata?.name,
+              reasons,
+              serverTime: new Date().toISOString(),
+              filesystemTime: fs?.time ?? null,
+              usedBytes: fs?.usedBytes ?? null,
+              availableBytes: fs?.availableBytes ?? null,
+              capacityBytes: fs?.capacityBytes ?? null
+            });
           }
         } catch (error) {
-          console.error(`Failed to fetch summary for node ${node.Node.metadata?.name}:`, error);
+          console.error(`[NodeStorageDiagnostics] Failed to fetch summary for node ${node.Node.metadata?.name}:`, error);
         }
 
         const measuredTimes = [...(cpuUsage !== null || ramUsage !== null ? [timestamp] : []), ...(filesystem?.time ? [Date.parse(filesystem.time)] : [])];
