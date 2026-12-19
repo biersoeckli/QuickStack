@@ -57,8 +57,8 @@ export default async function BackupsPage() {
                         {backupsVolumesWithoutActualBackups.map((item) => `${item.volume.app.name} (mount: ${item.volume.containerMountPath})`).join(', ')}
                     </AlertDescription>
                 </Alert>}
-                {hasMissedBackups && <Alert variant="destructive" className="border-orange-400 text-orange-400">
-                    <AlertTriangleIcon className="h-4 w-4 text-orange-400" />
+                {hasMissedBackups && <Alert variant="destructive">
+                    <AlertTriangleIcon className="h-4 w-4" />
                     <AlertTitle>Missed Backups</AlertTitle>
                     <AlertDescription>
                         Some backups may not have been created for their last scheduled interval. Check the Status column below for details.
