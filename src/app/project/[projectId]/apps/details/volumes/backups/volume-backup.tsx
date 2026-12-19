@@ -8,11 +8,11 @@ import { EditIcon, List, Play, Plus, TrashIcon } from "lucide-react";
 import { Toast } from "@/frontend/utils/toast.utils";
 import { deleteBackupVolume, runBackupVolumeSchedule } from "../actions";
 import { useConfirmDialog, useDialog } from "@/frontend/states/zustand.states";
-import { S3Target } from "@prisma/client";
+import type { S3TargetSelection } from "@/shared/model/s3-target-selection.model";
 import React from "react";
 import { cn } from "@/frontend/utils/utils";
 import VolumeBackupEditDialog from "./volume-backup-edit-overlay";
-import { VolumeBackupExtendedModel } from "@/shared/model/volume-backup-extended.model";
+import { VolumeBackupUiModel } from "@/shared/model/volume-backup-extended.model";
 import { AppVolume } from "@prisma/client";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -24,10 +24,10 @@ export default function VolumeBackupList({
     onBackupScheduleClick,
 }: {
     app: AppExtendedModel,
-    s3Targets: S3Target[],
-    volumeBackups: VolumeBackupExtendedModel[];
+    s3Targets: S3TargetSelection[],
+    volumeBackups: VolumeBackupUiModel[];
     readonly: boolean;
-    onBackupScheduleClick?: (volumeBackup: VolumeBackupExtendedModel) => void;
+    onBackupScheduleClick?: (volumeBackup: VolumeBackupUiModel) => void;
 }) {
 
     const { openConfirmDialog: openDialog } = useConfirmDialog();

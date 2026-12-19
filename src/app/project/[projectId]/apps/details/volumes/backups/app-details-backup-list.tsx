@@ -12,7 +12,7 @@ import { Actions } from '@/frontend/utils/nextjs-actions.utils';
 import { Toast } from '@/frontend/utils/toast.utils';
 import { KubeSizeConverter } from '@/shared/utils/kubernetes-size-converter.utils';
 import type { BackupEntry } from '@/shared/model/backup-info.model';
-import type { VolumeBackupExtendedModel } from '@/shared/model/volume-backup-extended.model';
+import type { VolumeBackupUiModel } from '@/shared/model/volume-backup-extended.model';
 import {
     downloadBackupForVolumeSchedule,
     getBackupsForVolumeSchedule,
@@ -21,7 +21,7 @@ import {
 export function DrawerBackupList({
     volumeBackup,
 }: {
-    volumeBackup: VolumeBackupExtendedModel;
+    volumeBackup: VolumeBackupUiModel;
 }) {
     const [backups, setBackups] = useState<BackupEntry[]>();
     const [hasLoadError, setHasLoadError] = useState(false);

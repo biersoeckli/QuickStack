@@ -32,6 +32,15 @@ class S3TargetService {
         })();
     }
 
+    async getAllForSelection() {
+        return unstable_cache(() => dataAccess.client.s3Target.findMany({
+            select: { id: true, name: true },
+            orderBy: { name: 'asc' },
+        }), [Tags.s3Targets(), 'selection'], {
+            tags: [Tags.s3Targets()],
+        })();
+    }
+
     async getById(id: string) {
         return dataAccess.client.s3Target.findFirstOrThrow({
             where: {

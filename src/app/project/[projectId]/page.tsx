@@ -56,7 +56,7 @@ export default async function AppsPage({
     ] = await Promise.all([
         projectNetworkGraphLayoutService.getPositions(projectId),
         paramService.getBoolean(ParamService.FEATURE_NEW_NETWORK_POLICY_EXPLENATION),
-        s3TargetService.getAll(),
+        s3TargetService.getAllForSelection(),
         clusterService.getStorageClasses(),
         clusterService.getRuntimeClasses(),
         Promise.all(relevantApps.map(async (app) => [

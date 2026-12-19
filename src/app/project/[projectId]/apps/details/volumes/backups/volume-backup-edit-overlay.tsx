@@ -18,7 +18,8 @@ import { useForm } from "react-hook-form"
 import { useActionState, useEffect } from "react";
 import { FormUtils } from "@/frontend/utils/form.utilts";
 import { SubmitButton } from "@/components/custom/submit-button";
-import { AppVolume, S3Target, VolumeBackup } from "@prisma/client"
+import { AppVolume, VolumeBackup } from "@prisma/client"
+import type { S3TargetSelection } from "@/shared/model/s3-target-selection.model"
 import { ServerActionResult } from "@/shared/model/server-action-error-return.model"
 import { saveBackupVolume } from "../actions"
 import { toast } from "sonner"
@@ -39,7 +40,7 @@ export default function VolumeBackupEditDialog({
   app
 }: {
   volumeBackup?: VolumeBackup;
-  s3Targets: S3Target[];
+  s3Targets: S3TargetSelection[];
   volumes: AppVolume[];
   app: AppExtendedModel;
 }) {

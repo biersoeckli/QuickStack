@@ -11,7 +11,7 @@ import { ServerActionResult } from '@/shared/model/server-action-error-return.mo
 import { useActionState, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { listSystemBackups, runSystemBackupNow, setSystemBackupLocation, uploadAndRestoreSystemBackup, downloadSystemBackup } from '../../actions';
-import { S3Target } from '@prisma/client';
+import type { S3TargetSelection } from '@/shared/model/s3-target-selection.model';
 import { SystemBackupLocationSettingsModel, systemBackupLocationSettingsZodModel } from '@/shared/model/system-backup-location-settings.model';
 import SelectFormField from '@/components/custom/select-form-field';
 import Link from 'next/link';
@@ -29,7 +29,7 @@ import { Separator } from '@/components/ui/separator';
 
 const DEACTIVATED_VALUE = Constants.QS_SYSTEM_BACKUP_DEACTIVATED;
 
-export default function QuickStackSystemBackupSettings({ systemBackupLocation, s3Targets }: { systemBackupLocation: string; s3Targets: S3Target[] }) {
+export default function QuickStackSystemBackupSettings({ systemBackupLocation, s3Targets }: { systemBackupLocation: string; s3Targets: S3TargetSelection[] }) {
   const [showBackupsDialog, setShowBackupsDialog] = useState(false);
   const [backups, setBackups] = useState<any[]>([]);
   const [loadingBackups, setLoadingBackups] = useState(false);
