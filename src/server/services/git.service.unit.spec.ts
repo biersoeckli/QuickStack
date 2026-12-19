@@ -19,6 +19,7 @@ vi.mock('@/server/services/app-git-ssh-key.service', () => ({
 vi.mock('@/server/adapter/kubernetes-api.adapter', () => ({ default: {} }));
 
 import gitService from './git.service';
+import simpleGit from 'simple-git';
 import appGitSshKeyService from './app-git-ssh-key.service';
 import { PathUtils } from '../utils/path.utils';
 import { mockPathUtilsForTests } from '@/__tests__/path-test.utils';
@@ -58,6 +59,7 @@ describe('GitService', () => {
         } as any, async () => undefined);
 
         expect(gitMock.clone).toHaveBeenCalledWith('https://user:token@github.com/biersoeckli/dummy-node-app.git', expect.any(String));
+        expect(simpleGit).toHaveBeenCalledWith(expect.any(String), { unsafe: { allowUnsafeSshCommand: false } });
         expect(gitMock.env).not.toHaveBeenCalled();
     });
 
@@ -74,6 +76,7 @@ describe('GitService', () => {
         } as any, async () => undefined);
 
         expect(gitMock.clone).toHaveBeenCalledWith('git@github.com:biersoeckli/dummy-node-app.git', expect.any(String));
+        expect(simpleGit).toHaveBeenCalledWith(expect.any(String), { unsafe: { allowUnsafeSshCommand: true } });
         expect(gitMock.env).toHaveBeenCalledWith(
             'GIT_SSH_COMMAND',
             'ssh -i /tmp/id_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null',
@@ -130,6 +133,7 @@ describe('GitService', () => {
             'refs/heads/*',
         ]);
         expect(gitMock.env).not.toHaveBeenCalled();
+        expect(simpleGit).toHaveBeenCalledWith({ unsafe: { allowUnsafeSshCommand: false } });
     });
 
     it('uses and cleans up the app SSH key for SSH remote branch lookup', async () => {
@@ -146,6 +150,7 @@ describe('GitService', () => {
             'GIT_SSH_COMMAND',
             'ssh -i /tmp/id_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null',
         );
+        expect(simpleGit).toHaveBeenCalledWith({ unsafe: { allowUnsafeSshCommand: true } });
         expect(gitMock.listRemote).toHaveBeenCalledWith([
             '--symref',
             'git@github.com:biersoeckli/dummy-node-app.git',
