@@ -46,10 +46,10 @@ class GitService {
 
     async listRemoteBranches(input: GitConnectionInfo): Promise<string[]> {
         try {
-            const git = simpleGit();
             const sshKeyPath = input.sourceType === 'GIT_SSH'
                 ? await this.writePrivateKeyToTempFile(input)
                 : undefined;
+            const git = simpleGit({ unsafe: { allowUnsafeSshCommand: !!sshKeyPath } });
             if (sshKeyPath) {
                 git.env('GIT_SSH_COMMAND', this.getGitSshCommand(sshKeyPath));
             }
@@ -83,10 +83,10 @@ class GitService {
         await FsUtils.deleteDirIfExistsAsync(gitPath, true);
         await FsUtils.createDirIfNotExistsAsync(gitPath, true);
 
-        const git = simpleGit(gitPath);
         const sshKeyPath = app.sourceType === 'GIT_SSH'
             ? await this.writePrivateKeyToTempFile(app)
             : undefined;
+        const git = simpleGit(gitPath, { unsafe: { allowUnsafeSshCommand: !!sshKeyPath } });
         if (sshKeyPath) {
             git.env('GIT_SSH_COMMAND', this.getGitSshCommand(sshKeyPath));
         }

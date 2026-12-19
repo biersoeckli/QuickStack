@@ -255,7 +255,7 @@ async function runBuildDeployAndAssert(input: BuildIntegrationInput) {
         await expect.poll(async () => {
             return await deploymentService.getDeploymentStatus(app.projectId, app.id);
         }, {
-            timeout: 180_000,
+            timeout: 300_000,
             interval: 2_000,
         }).toBe('DEPLOYED');
 

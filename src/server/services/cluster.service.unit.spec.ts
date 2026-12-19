@@ -1,4 +1,18 @@
-vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn, revalidateTag: vi.fn() }));
+vi.mock('next/cache', () => ({
+  unstable_cache: (fn: (nodeName: string) => Promise<unknown>, keyParts?: string[]) => {
+    if (!keyParts?.includes('node-summary')) {
+      return fn;
+    }
+    const entries = new Map<string, unknown>();
+    return async (nodeName: string) => {
+      if (!entries.has(nodeName)) {
+        entries.set(nodeName, await fn(nodeName));
+      }
+      return entries.get(nodeName);
+    };
+  },
+  revalidateTag: vi.fn()
+}));
 
 const mocks = vi.hoisted(() => ({ topNodes: vi.fn(), getNodeMetrics: vi.fn(), getNodeSummary: vi.fn(), getPersistentVolumeClaims: vi.fn() }));
 vi.mock('@kubernetes/client-node', async (importOriginal) => ({
@@ -11,6 +25,7 @@ vi.mock('@/server/adapter/kubernetes-api.adapter', () => ({
 }));
 vi.mock('@/server/adapter/volume-summary.adapter', () => ({ default: { getPersistentVolumeClaims: mocks.getPersistentVolumeClaims } }));
 import clusterService from './cluster.service';
+import nodeSummaryCacheService from './node-summary-cache.service';
 
 describe('cluster node storage', () => {
   beforeEach(() => {
@@ -33,6 +48,16 @@ describe('cluster node storage', () => {
     const nodes = await clusterService.getNodeResourceUsage();
     expect(nodes[0]).toMatchObject({ name: 'node-a', diskUsageAbsolut: 300, diskUsageAvailable: 600, diskUsageCapacity: 1000 });
     expect(nodes[1].diskUsageCapacity).toBeUndefined();
+  });
+
+  it('fetches current storage even when the volume cache contains a summary without filesystem data', async () => {
+    mocks.getNodeSummary.mockResolvedValue({ node: {} });
+    await nodeSummaryCacheService.getCachedSummary('node-a');
+    mocks.getNodeSummary.mockResolvedValue({ node: { fs: { time: new Date().toISOString(), usedBytes: 10, availableBytes: 90, capacityBytes: 100 } } });
+
+    const nodes = await clusterService.getNodeResourceUsage();
+
+    expect(nodes[0]).toMatchObject({ name: 'node-a', diskUsageAbsolut: 10, diskUsageCapacity: 100 });
   });
 
   it('keeps each node and valid metrics when one CPU measurement is missing', async () => {
@@ -84,13 +109,14 @@ describe('cluster node storage', () => {
       expect(nodes).toHaveLength(2);
       expect(nodes[0]).toMatchObject({ cpuUsage: null, ramUsage: null, diskUsageCapacity: undefined });
       expect(log).toHaveBeenCalledWith('Failed to fetch node metrics:', metricsError);
-      expect(log).toHaveBeenCalledWith('Failed to fetch summary for node node-a:', summaryError);
+      expect(log).toHaveBeenCalledWith('[NodeStorageDiagnostics] Failed to fetch summary for node node-a:', summaryError);
     } finally {
       log.mockRestore();
     }
   });
 
   it('does not present stale or incomplete filesystem measurements', async () => {
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => {});
     mocks.getNodeSummary.mockImplementation(async (name: string) => ({
       node: {
         fs:
@@ -99,8 +125,18 @@ describe('cluster node storage', () => {
             : { time: new Date().toISOString(), usedBytes: 10, capacityBytes: 100 }
       }
     }));
-    const nodes = await clusterService.getNodeResourceUsage();
-    expect(nodes.map((node) => node.diskUsageCapacity)).toEqual([undefined, undefined]);
+    try {
+      const nodes = await clusterService.getNodeResourceUsage();
+      expect(nodes.map((node) => node.diskUsageCapacity)).toEqual([undefined, undefined]);
+      expect(log).toHaveBeenCalledWith('[NodeStorageDiagnostics] Filesystem measurement rejected', expect.objectContaining({
+        node: 'node-a', reasons: ['timestamp_invalid_or_outside_freshness_window'], filesystemTime: '2000-01-01T00:00:00Z'
+      }));
+      expect(log).toHaveBeenCalledWith('[NodeStorageDiagnostics] Filesystem measurement rejected', expect.objectContaining({
+        node: 'node-b', reasons: ['available_bytes_invalid'], availableBytes: null
+      }));
+    } finally {
+      log.mockRestore();
+    }
   });
 });
 

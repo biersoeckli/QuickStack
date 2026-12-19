@@ -1,16 +1,21 @@
 import { unstable_cache } from 'next/cache';
 import k3s from '../adapter/kubernetes-api.adapter';
 
-const cachedSummary = unstable_cache((nodeName: string) => k3s.getNodeSummary(nodeName), ['node-summary'], { revalidate: 20 });
-const inFlight = new Map<string, Promise<unknown>>();
+class NodeSummaryCacheService {
+  private readonly inFlight = new Map<string, Promise<unknown>>();
+  readonly getCachedSummary = unstable_cache((nodeName: string) => this.getFreshSummary(nodeName), ['node-summary'], { revalidate: 20 });
 
-export function getCachedNodeSummary(nodeName: string): Promise<unknown> {
-  const existing = inFlight.get(nodeName);
-  if (existing) {
-    return existing;
-  }
+  getFreshSummary = (nodeName: string): Promise<unknown> => {
+    const existing = this.inFlight.get(nodeName);
+    if (existing) {
+      return existing;
+    }
 
-  const request = cachedSummary(nodeName).finally(() => inFlight.delete(nodeName));
-  inFlight.set(nodeName, request);
-  return request;
+    const request = k3s.getNodeSummary(nodeName).finally(() => this.inFlight.delete(nodeName));
+    this.inFlight.set(nodeName, request);
+    return request;
+  };
 }
+
+const nodeSummaryCacheService = new NodeSummaryCacheService();
+export default nodeSummaryCacheService;

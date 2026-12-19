@@ -61,8 +61,8 @@ class DeploymentLogService {
                 flags: 'r'
             });
 
-            newStream.on('data', (chunk: string) => {
-                streamedData(chunk);
+            newStream.on('data', (chunk) => {
+                streamedData(typeof chunk === 'string' ? chunk : chunk.toString('utf8'));
             });
 
             // Update the read stream pointer
