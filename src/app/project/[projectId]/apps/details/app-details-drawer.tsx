@@ -23,8 +23,8 @@ import { NestedDrawerProvider } from '../../../workload-components/drawer/nested
 import { AppDrawerAppContext } from './app-drawer-app-context';
 import { DrawerBackupsTab } from './volumes/backups/app-details-backups-tab';
 import { EditAppDialog } from '@/app/project/[projectId]/apps/create/edit-app-dialog';
-import type { S3Target } from '@prisma/client';
-import type { VolumeBackupExtendedModel } from '@/shared/model/volume-backup-extended.model';
+import type { S3TargetSelection } from '@/shared/model/s3-target-selection.model';
+import type { VolumeBackupUiModel } from '@/shared/model/volume-backup-extended.model';
 import { AppDrawerNavigationUtils, type AppDrawerTab } from '@/shared/utils/app-drawer-navigation.utils';
 import DrawerDeploymentsTab from './deployments/app-details-deployments-tab';
 
@@ -54,9 +54,9 @@ export function AppDetailsDrawer({
   node: AppDetailsDrawerNode;
   app?: AppExtendedModel;
   role?: RolePermissionEnum;
-  s3Targets: S3Target[];
+  s3Targets: S3TargetSelection[];
   storageClasses: string[];
-  volumeBackups: VolumeBackupExtendedModel[];
+  volumeBackups: VolumeBackupUiModel[];
   gitSshPublicKey?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;

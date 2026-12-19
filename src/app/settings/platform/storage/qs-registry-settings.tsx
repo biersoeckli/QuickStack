@@ -11,7 +11,7 @@ import { ServerActionResult } from "@/shared/model/server-action-error-return.mo
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 import { setRegistryStorageLocation } from "../../actions";
-import { S3Target } from "@prisma/client";
+import type { S3TargetSelection } from "@/shared/model/s3-target-selection.model";
 import { RegistryStorageLocationSettingsModel, registryStorageLocationSettingsZodModel } from "@/shared/model/registry-storage-location-settings.model";
 import SelectFormField from "@/components/custom/select-form-field";
 import { Constants } from "@/shared/utils/constants";
@@ -22,7 +22,7 @@ export default function QuickStackRegistrySettings({
     s3Targets
 }: {
     registryStorageLocation: string;
-    s3Targets: S3Target[];
+    s3Targets: S3TargetSelection[];
 }) {
     const form = useForm<z.input<typeof registryStorageLocationSettingsZodModel>, unknown, z.output<typeof registryStorageLocationSettingsZodModel>>({
         resolver: zodResolver(registryStorageLocationSettingsZodModel),

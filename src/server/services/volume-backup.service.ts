@@ -2,7 +2,7 @@ import { revalidateTag, unstable_cache } from "next/cache";
 import dataAccess from "../adapter/db.client";
 import { Tags } from "../utils/cache-tag-generator.utils";
 import { Prisma, VolumeBackup } from "@prisma/client";
-import { VolumeBackupExtendedModel } from "@/shared/model/volume-backup-extended.model";
+import { VolumeBackupExtendedModel, VolumeBackupUiModel } from "@/shared/model/volume-backup-extended.model";
 import { AppExtendedModel } from "@/shared/model/app-extended.model";
 import { ServiceException } from "@/shared/model/service.exception.model";
 import { dlog } from "./deployment-logs.service";
@@ -25,7 +25,7 @@ class VolumeBackupService {
         })();
     }
 
-    async getForApp(appId: string): Promise<VolumeBackupExtendedModel[]> {
+    async getForApp(appId: string): Promise<VolumeBackupUiModel[]> {
         return await unstable_cache((appId: string) => dataAccess.client.volumeBackup.findMany({
             where: {
                 volume: {
@@ -33,7 +33,7 @@ class VolumeBackupService {
                 }
             },
             include: {
-                target: true
+                target: { select: { id: true, name: true } }
             },
             orderBy: {
                 cron: 'asc'

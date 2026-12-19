@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Archive, Database, Download, HardDrive, Loader2, Pen, Play } from 'lucide-react';
-import type { S3Target } from '@prisma/client';
+import type { S3TargetSelection } from '@/shared/model/s3-target-selection.model';
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
@@ -21,10 +21,10 @@ import { KubeSizeConverter } from '@/shared/utils/kubernetes-size-converter.util
 import type { AppExtendedModel } from '@/shared/model/app-extended.model';
 import type { BackupEntry } from '@/shared/model/backup-info.model';
 import { RolePermissionEnum } from '@/shared/model/role-extended.model';
-import type { VolumeBackupExtendedModel } from '@/shared/model/volume-backup-extended.model';
+import type { VolumeBackupUiModel } from '@/shared/model/volume-backup-extended.model';
 import { useNestedDrawer } from '../../../../../workload-components/drawer/nested-drawer';
 
-type BackupRow = BackupEntry & { schedule: VolumeBackupExtendedModel };
+type BackupRow = BackupEntry & { schedule: VolumeBackupUiModel };
 
 export function DrawerBackupsTab({
   app,
@@ -34,8 +34,8 @@ export function DrawerBackupsTab({
 }: {
   app: AppExtendedModel;
   role: RolePermissionEnum;
-  s3Targets: S3Target[];
-  volumeBackups: VolumeBackupExtendedModel[];
+  s3Targets: S3TargetSelection[];
+  volumeBackups: VolumeBackupUiModel[];
 }) {
   const { openNestedDrawer } = useNestedDrawer();
   const { openConfirmDialog } = useConfirmDialog();
@@ -87,7 +87,7 @@ export function DrawerBackupsTab({
     }
   };
 
-  const runSchedule = async (schedule: VolumeBackupExtendedModel) => {
+  const runSchedule = async (schedule: VolumeBackupUiModel) => {
     const confirmed = await openConfirmDialog({
       title: 'Create Backup',
       description: `Create a ${scheduleLabels.get(schedule.id)?.toLowerCase()} now?`,
@@ -223,6 +223,6 @@ export function DrawerBackupsTab({
   );
 }
 
-function backupType(app: AppExtendedModel, schedule: VolumeBackupExtendedModel) {
+function backupType(app: AppExtendedModel, schedule: VolumeBackupUiModel) {
   return app.appType !== 'APP' && schedule.useDatabaseBackup ? `Database (${app.appType.toLowerCase()})` : 'Volume archive';
 }

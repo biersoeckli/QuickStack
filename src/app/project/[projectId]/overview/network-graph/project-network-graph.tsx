@@ -41,8 +41,8 @@ import AppNetworkPolicyRuleDialog from '@/app/project/[projectId]/apps/details/n
 import { saveAppNetworkPolicyConfiguration } from '@/app/project/[projectId]/apps/details/network/policy/actions';
 import { deleteApp } from '@/app/project/[projectId]/actions';
 import type { ProjectNetworkGraphPositions } from '@/shared/model/project-network-graph-layout.model';
-import type { S3Target } from '@prisma/client';
-import type { VolumeBackupExtendedModel } from '@/shared/model/volume-backup-extended.model';
+import type { S3TargetSelection } from '@/shared/model/s3-target-selection.model';
+import type { VolumeBackupUiModel } from '@/shared/model/volume-backup-extended.model';
 import { type DrawerTab, useProjectNetworkGraphDrawerSession } from './project-network-graph-drawer-session';
 import { AppDetailsDrawer } from '../../apps/details/app-details-drawer';
 import { AgentSandboxDrawer } from '@/app/project/[projectId]/agents/details/agent-drawer';
@@ -61,10 +61,10 @@ type ProjectNetworkGraphProps = {
   projectId: string;
   session: UserSession;
   savedPositions: ProjectNetworkGraphPositions;
-  s3Targets: S3Target[];
+  s3Targets: S3TargetSelection[];
   storageClasses: string[];
   runtimeClasses: string[];
-  volumeBackupsByApp: Record<string, VolumeBackupExtendedModel[]>;
+  volumeBackupsByApp: Record<string, VolumeBackupUiModel[]>;
   gitSshPublicKeysByApp: Record<string, string | undefined>;
   agentTemplateInfoByAgent: Record<string, AgentSandboxTemplateInfo | undefined>;
 };

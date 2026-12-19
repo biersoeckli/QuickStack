@@ -9,7 +9,7 @@ export default async function StorageSettingsPage() {
   const [registryStorageLocation, systemBackupLocation, s3Targets] = await Promise.all([
     paramService.getString(ParamService.REGISTRY_SOTRAGE_LOCATION),
     paramService.getString(ParamService.QS_SYSTEM_BACKUP_LOCATION),
-    s3TargetService.getAll(),
+    s3TargetService.getAllForSelection(),
   ])
 
   return <ServerSettingsPage title="Storage & Backups">

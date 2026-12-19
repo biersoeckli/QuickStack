@@ -16,8 +16,8 @@ import { AgentExtendedModel } from '@/shared/model/agent-extended.model';
 import type { ProjectNetworkGraphPositions } from '@/shared/model/project-network-graph-layout.model';
 import { useDialog } from '@/frontend/states/zustand.states';
 import NewNetworkPolicyExplanationDialog from '../apps/create/new-network-policy-explanation-dialog';
-import type { S3Target } from '@prisma/client';
-import type { VolumeBackupExtendedModel } from '@/shared/model/volume-backup-extended.model';
+import type { S3TargetSelection } from '@/shared/model/s3-target-selection.model';
+import type { VolumeBackupUiModel } from '@/shared/model/volume-backup-extended.model';
 import type { AgentSandboxTemplateInfo } from '@/shared/model/agent-sandbox-template-info.model';
 import WorkloadsTable from './workloads-table';
 
@@ -30,10 +30,10 @@ interface ProjectOverviewProps {
   projectName: string;
   networkGraphPositions: ProjectNetworkGraphPositions;
   showNewNetworkPolicyExplanation: boolean;
-  s3Targets: S3Target[];
+  s3Targets: S3TargetSelection[];
   storageClasses: string[];
   runtimeClasses: string[];
-  volumeBackupsByApp: Record<string, VolumeBackupExtendedModel[]>;
+  volumeBackupsByApp: Record<string, VolumeBackupUiModel[]>;
   gitSshPublicKeysByApp: Record<string, string | undefined>;
   agentTemplateInfoByAgent: Record<string, AgentSandboxTemplateInfo | undefined>;
 }
