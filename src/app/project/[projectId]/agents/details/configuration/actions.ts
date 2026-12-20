@@ -40,13 +40,22 @@ import { ContainerCommangArgsUtils } from "@/shared/utils/container-command-args
 import clusterService from "@/server/services/cluster.service";
 import { z } from "zod";
 import { HealthCheckModel, healthCheckZodModel } from "@/shared/model/health-check.model";
+import llmGatewayService from "@/server/services/llm-gateway.service";
 
 
 export const saveAgentModelConfiguration = async (prevState: any, inputData: AgentModelConfigurationModel, agentId: string) =>
     saveFormAction(inputData, agentModelConfigurationZodModel, async (validatedData) => {
         await isAuthorizedWriteForWorkload(agentId);
+        const availableAliases = new Set(await llmGatewayService.getModelAliasesById(validatedData.llmGatewayId));
+        const modelAlias = validatedData.modelAlias.filter((alias) => availableAliases.has(alias));
+        if (modelAlias.length === 0) {
+            throw new FormValidationException('Please correct the errors in the form.', {
+                modelAlias: ['Select at least one available model alias.']
+            });
+        }
         await agentService.saveAgent({
             ...validatedData,
+            modelAlias,
             id: agentId
         });
     });
