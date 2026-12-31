@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { deploymentStatusEnumZod } from "./deployment-info.model";
 
+const sandboxTimestampZodModel = z.union([
+    z.iso.datetime(),
+    z.iso.datetime({ precision: -1 }),
+]);
+
 export const agentSandboxZodModel = z.object({
     agentId: z.string(),
     sandboxName: z.string(),
@@ -8,7 +13,7 @@ export const agentSandboxZodModel = z.object({
     namespace: z.string(),
     status: deploymentStatusEnumZod,
     customTag: z.string().nullable(),
-    createdAt: z.string().datetime().nullable(),
+    createdAt: sandboxTimestampZodModel.nullable(),
 });
 
 export const commandResultZodModel = z.object({
@@ -22,7 +27,7 @@ export const fileEntryZodModel = z.object({
     path: z.string(),
     type: z.union([z.literal('file'), z.literal('directory'), z.literal('other')]),
     size: z.number().int().nonnegative().optional(),
-    modifiedAt: z.string().datetime().optional(),
+    modifiedAt: sandboxTimestampZodModel.optional(),
 });
 
 export const fileExistsResultZodModel = z.object({
